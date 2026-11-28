@@ -42,6 +42,11 @@ input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--accent)}
 #show.on{display:block}
 #hint{position:absolute;left:0;right:0;bottom:calc(190px + env(safe-area-inset-bottom));text-align:center;padding:0 24px;text-shadow:0 1px 4px #000;color:#fff}
 #msg{color:#ffd37a;min-height:1.4em}
+#home,#credits{overflow:auto}
+#credits.on{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px;max-width:560px;margin:0 auto}
+.foot{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.langs{display:flex;gap:8px;flex-wrap:wrap}
+.langs button[aria-pressed=true]{background:var(--accent);color:var(--on);font-weight:700;border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -53,7 +58,25 @@ input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--accent)}
   <button class="mode" id="bCam"><b>Fer de càmera</b><span>Dispositiu fix en un suport, apuntant a la paret.</span></button>
   <button class="mode" id="bGuide"><b>Fer de guia</b><span>Dispositiu a la mà: veu la càmera de l’altre amb la imatge per damunt.</span></button>
   <p id="msg"></p>
+  <div class="foot">
+    <div class="langs" role="group" aria-label="Idioma">
+      <button class="ghost" data-lang="ca">Valencià</button>
+      <button class="ghost" data-lang="en">English</button>
+      <button class="ghost" data-lang="es">Castellano</button>
+    </div>
+    <button class="ghost" id="bCred">Crèdits</button>
+  </div>
 </main>
+
+<section id="credits" class="scr">
+  <h1>Crèdits</h1>
+  <p>Idea i disseny: Albert</p>
+  <p>Desenvolupament: creat amb l’ajuda de Claude (Anthropic)</p>
+  <p>Connexió entre dispositius: PeerJS (WebRTC)</p>
+  <p>Les imatges de guia es queden al teu dispositiu i el vídeo va directament d’un dispositiu a l’altre.</p>
+  <p>Versió 1.0</p>
+  <button class="ghost" id="bBack">Tornar</button>
+</section>
 
 <section id="camscr" class="scr">
   <video id="camvid" playsinline muted autoplay></video>
@@ -102,6 +125,55 @@ input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--accent)}
   var $=function(s){return document.querySelector(s)};
   var st={x:0,y:0,s:1,r:0,fx:1,locked:false}, stream=null, peer=null, mode="", rot=0, wake=null;
   var guide=$("#guide"), bg=$("#bg");
+  var I={
+  en:{"Dibuixa amb una imatge de guia, amb un sol dispositiu o amb dos.":"Draw with a guide image, using one device or two.",
+  "Un sol dispositiu":"Single device","La guia damunt de la càmera, per a dibuixar en un paper.":"The guide over the camera view, for drawing on paper.",
+  "Fer de càmera":"Be the camera","Dispositiu fix en un suport, apuntant a la paret.":"Device fixed on a stand, pointing at the wall.",
+  "Fer de guia":"Be the guide","Dispositiu a la mà: veu la càmera de l’altre amb la imatge per damunt.":"Handheld device: shows the other device’s camera with the image on top.",
+  "Codi per a l’altre dispositiu:":"Code for the other device:","Esperant la guia…":"Waiting for the guide…","Eixir":"Exit","Guia":"Guide",
+  "Escriu el codi que apareix en el dispositiu que fa de càmera.":"Enter the code shown on the device acting as the camera.",
+  "Connectar":"Connect","Tornar":"Back","Toca «Imatge» per a triar la imatge de guia.":"Tap “Image” to choose the guide image.",
+  "Transparència":"Transparency","Imatge":"Image","Mirall":"Mirror","Centrar":"Center","Fixar":"Lock","Fixada":"Locked","Gira vídeo":"Rotate video","Amagar":"Hide",
+  "Controls":"Controls","Guia connectada":"Guide connected","Guia desconnectada. Esperant…":"Guide disconnected. Waiting…",
+  "El codi té 5 caràcters.":"The code has 5 characters.","Connectant…":"Connecting…",
+  "No hi ha resposta. Comprova el codi i que els dos dispositius tinguen internet.":"No response. Check the code and that both devices have internet.",
+  "No trobe cap càmera amb eixe codi.":"No camera found with that code.","Error de connexió":"Connection error",
+  "No s’ha pogut obrir la càmera. Permet-ne l’accés i torna-ho a provar.":"Couldn’t open the camera. Allow access and try again.",
+  "Crèdits":"Credits","Idea i disseny: Albert":"Idea and design: Albert",
+  "Desenvolupament: creat amb l’ajuda de Claude (Anthropic)":"Development: built with the help of Claude (Anthropic)",
+  "Connexió entre dispositius: PeerJS (WebRTC)":"Device connection: PeerJS (WebRTC)",
+  "Les imatges de guia es queden al teu dispositiu i el vídeo va directament d’un dispositiu a l’altre.":"Guide images stay on your device, and video goes directly from one device to the other.",
+  "Versió 1.0":"Version 1.0","Codi":"Code","Idioma":"Language"},
+  es:{"Dibuixa amb una imatge de guia, amb un sol dispositiu o amb dos.":"Dibuja con una imagen de guía, con un solo dispositivo o con dos.",
+  "Un sol dispositiu":"Un solo dispositivo","La guia damunt de la càmera, per a dibuixar en un paper.":"La guía sobre la cámara, para dibujar en un papel.",
+  "Fer de càmera":"Hacer de cámara","Dispositiu fix en un suport, apuntant a la paret.":"Dispositivo fijo en un soporte, apuntando a la pared.",
+  "Fer de guia":"Hacer de guía","Dispositiu a la mà: veu la càmera de l’altre amb la imatge per damunt.":"Dispositivo en la mano: ve la cámara del otro con la imagen encima.",
+  "Codi per a l’altre dispositiu:":"Código para el otro dispositivo:","Esperant la guia…":"Esperando la guía…","Eixir":"Salir","Guia":"Guía",
+  "Escriu el codi que apareix en el dispositiu que fa de càmera.":"Escribe el código que aparece en el dispositivo que hace de cámara.",
+  "Connectar":"Conectar","Tornar":"Volver","Toca «Imatge» per a triar la imatge de guia.":"Toca «Imagen» para elegir la imagen de guía.",
+  "Transparència":"Transparencia","Imatge":"Imagen","Mirall":"Espejo","Centrar":"Centrar","Fixar":"Fijar","Fixada":"Fijada","Gira vídeo":"Girar vídeo","Amagar":"Ocultar",
+  "Controls":"Controles","Guia connectada":"Guía conectada","Guia desconnectada. Esperant…":"Guía desconectada. Esperando…",
+  "El codi té 5 caràcters.":"El código tiene 5 caracteres.","Connectant…":"Conectando…",
+  "No hi ha resposta. Comprova el codi i que els dos dispositius tinguen internet.":"No hay respuesta. Comprueba el código y que los dos dispositivos tengan internet.",
+  "No trobe cap càmera amb eixe codi.":"No encuentro ninguna cámara con ese código.","Error de connexió":"Error de conexión",
+  "No s’ha pogut obrir la càmera. Permet-ne l’accés i torna-ho a provar.":"No se ha podido abrir la cámara. Permite el acceso e inténtalo de nuevo.",
+  "Crèdits":"Créditos","Idea i disseny: Albert":"Idea y diseño: Albert",
+  "Desenvolupament: creat amb l’ajuda de Claude (Anthropic)":"Desarrollo: creado con la ayuda de Claude (Anthropic)",
+  "Connexió entre dispositius: PeerJS (WebRTC)":"Conexión entre dispositivos: PeerJS (WebRTC)",
+  "Les imatges de guia es queden al teu dispositiu i el vídeo va directament d’un dispositiu a l’altre.":"Las imágenes de guía se quedan en tu dispositivo y el vídeo va directamente de un dispositivo al otro.",
+  "Versió 1.0":"Versión 1.0","Codi":"Código","Idioma":"Idioma"}
+  }, lang="ca";
+  try{ lang=localStorage.getItem("dibuixar-lang")||"ca"; }catch(e){}
+  function t(k){ return lang==="ca"?k:((I[lang]&&I[lang][k])||k); }
+  function say(el,k,x){ el.dataset.k=k; el.dataset.x=x||""; el.textContent=t(k)+(x||""); }
+  function tr(){
+    document.documentElement.lang=lang;
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){return n.parentNode.nodeName==="SCRIPT"?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}}), n, v;
+    while((n=w.nextNode())){ v=n.nodeValue.trim(); if(!v){continue;} if(!n.__k){n.__k=v;} n.nodeValue=n.nodeValue.replace(v,t(n.__k)); }
+    document.querySelectorAll("[data-k]").forEach(function(e){ e.textContent=t(e.dataset.k)+(e.dataset.x||""); });
+    document.querySelectorAll("[data-lang]").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.lang===lang)); });
+    $("#codeIn").setAttribute("aria-label",t("Codi")); $(".langs").setAttribute("aria-label",t("Idioma"));
+  }
 
   function screen(id){ document.querySelectorAll(".scr").forEach(function(e){e.classList.toggle("on",e.id===id)}); }
   async function keepAwake(){ try{ if("wakeLock" in navigator){ wake=await navigator.wakeLock.request("screen"); } }catch(e){} }
@@ -113,7 +185,7 @@ input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--accent)}
       stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
       return true;
     }catch(e){
-      $("#msg").textContent="No s’ha pogut obrir la càmera. Permet-ne l’accés i torna-ho a provar.";
+      say($("#msg"),"No s’ha pogut obrir la càmera. Permet-ne l’accés i torna-ho a provar.");
       return false;
     }
   }
@@ -150,10 +222,10 @@ input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--accent)}
       var code=""; for(var i=0;i<5;i++){ code+=chars[Math.floor(Math.random()*chars.length)]; }
       peer=new Peer("dibuixar-"+code);
       peer.on("open",function(){ $("#code").textContent=code; });
-      peer.on("error",function(e){ if(e.type==="unavailable-id"){ open(); } else { $("#camstat").textContent="Error de connexió ("+e.type+")"; } });
+      peer.on("error",function(e){ if(e.type==="unavailable-id"){ open(); } else { say($("#camstat"),"Error de connexió"," ("+e.type+")"); } });
       peer.on("connection",function(conn){
-        conn.on("open",function(){ peer.call(conn.peer,stream); $("#camstat").textContent="Guia connectada"; });
-        conn.on("close",function(){ $("#camstat").textContent="Guia desconnectada. Esperant…"; });
+        conn.on("open",function(){ peer.call(conn.peer,stream); say($("#camstat"),"Guia connectada"); });
+        conn.on("close",function(){ say($("#camstat"),"Guia desconnectada. Esperant…"); });
       });
     })();
   };
@@ -161,13 +233,13 @@ input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--accent)}
   $("#bGuide").onclick=function(){ mode="guide"; screen("join"); };
   $("#bGo").onclick=function(){
     var code=$("#codeIn").value.trim().toUpperCase(), jm=$("#joinmsg");
-    if(code.length<5){ jm.textContent="El codi té 5 caràcters."; return; }
-    jm.textContent="Connectant…";
+    if(code.length<5){ say(jm,"El codi té 5 caràcters."); return; }
+    say(jm,"Connectant…");
     peer=new Peer();
-    var t=setTimeout(function(){ jm.textContent="No hi ha resposta. Comprova el codi i que els dos dispositius tinguen internet."; },20000);
+    var t=setTimeout(function(){ say(jm,"No hi ha resposta. Comprova el codi i que els dos dispositius tinguen internet."); },20000);
     peer.on("open",function(){ peer.connect("dibuixar-"+code); });
     peer.on("call",function(call){ call.answer(); call.on("stream",function(s){ clearTimeout(t); openTrace(s); }); });
-    peer.on("error",function(e){ clearTimeout(t); jm.textContent=e.type==="peer-unavailable"?"No trobe cap càmera amb eixe codi.":"Error de connexió ("+e.type+")."; });
+    peer.on("error",function(e){ clearTimeout(t); e.type==="peer-unavailable"?say(jm,"No trobe cap càmera amb eixe codi."):say(jm,"Error de connexió"," ("+e.type+")."); });
   };
 
   // Imatge de guia i controls
@@ -181,7 +253,7 @@ input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--accent)}
   $("#flip").onclick=function(){ st.fx*=-1; apply(); };
   $("#reset").onclick=function(){ fit(); reset(); };
   $("#rot").onclick=function(){ rot=(rot+1)%4; layoutBg(); };
-  $("#lock").onclick=function(e){ st.locked=!st.locked; e.currentTarget.setAttribute("aria-pressed",String(st.locked)); e.currentTarget.textContent=st.locked?"Fixada":"Fixar"; };
+  $("#lock").onclick=function(e){ st.locked=!st.locked; e.currentTarget.setAttribute("aria-pressed",String(st.locked)); say(e.currentTarget,st.locked?"Fixada":"Fixar"); };
   $("#hide").onclick=function(){ $("#panel").hidden=true; $("#show").classList.add("on"); };
   $("#show").onclick=function(){ $("#panel").hidden=false; $("#show").classList.remove("on"); };
   addEventListener("resize",function(){ if(mode&&$("#trace").classList.contains("on")){ layoutBg(); if(guide.src){fit();} } });
@@ -200,6 +272,11 @@ input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--accent)}
   });
   function up(e){ ptrs.delete(e.pointerId); }
   stage.addEventListener("pointerup",up); stage.addEventListener("pointercancel",up);
+
+  document.querySelectorAll("[data-lang]").forEach(function(b){ b.onclick=function(){ lang=b.dataset.lang; try{localStorage.setItem("dibuixar-lang",lang);}catch(e){} tr(); }; });
+  $("#bCred").onclick=function(){ screen("credits"); };
+  $("#bBack").onclick=function(){ screen("home"); };
+  tr();
 })();
 </script>
 </body>

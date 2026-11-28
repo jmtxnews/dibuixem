@@ -45,7 +45,8 @@ input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--accent)}
 #home,#credits{overflow:auto}
 #credits.on{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px;max-width:560px;margin:0 auto}
 .foot{display:flex;flex-direction:column;gap:10px;margin-top:8px}
-.langs{display:flex;gap:8px;flex-wrap:wrap}
+.langs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.langs button{min-height:22px;padding:2px 6px;font-size:.75rem}
 .langs button[aria-pressed=true]{background:var(--accent);color:var(--on);font-weight:700;border-color:var(--accent)}
 </style>
 </head>
@@ -70,8 +71,8 @@ input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--accent)}
 
 <section id="credits" class="scr">
   <h1>Crèdits</h1>
-  <p>Idea i disseny: A. Gisbert</p><a class="ghost" href="mailto:jmtx.news@gmail.com" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit">✉ jmtx.news@gmail.com</a>
-
+  <p>Idea i disseny: A. Gisbert</p>
+  <a class="ghost" href="mailto:jmtx.news@gmail.com" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit">escriu-me</a>
   <p>Desenvolupament: creat amb l’ajuda de Claude (Anthropic)</p>
   <p>Connexió entre dispositius: PeerJS (WebRTC)</p>
   <p>Les imatges de guia es queden al teu dispositiu i el vídeo va directament d’un dispositiu a l’altre.</p>

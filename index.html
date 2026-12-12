@@ -42,8 +42,10 @@ input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--accent)}
 #show.on{display:block}
 #hint{position:absolute;left:0;right:0;bottom:calc(190px + env(safe-area-inset-bottom));text-align:center;padding:0 24px;text-shadow:0 1px 4px #000;color:#fff}
 #msg{color:#ffd37a;min-height:1.4em}
-#home,#credits{overflow:auto}
-#credits.on,#help.on{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px;max-width:560px;margin:0 auto}
+#home,#credits,#help{overflow:auto}
+#credits.on,#help.on{display:flex;flex-direction:column;justify-content:flex-start;gap:14px;padding:28px;max-width:560px;margin:0 auto}
+#credits>:first-child,#help>:first-child{margin-top:auto}
+#credits>:last-child,#help>:last-child{margin-bottom:auto}
 .foot{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .langs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .langs button{min-height:22px;padding:2px 6px;font-size:.75rem}
@@ -87,7 +89,7 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;f
   <p>Connexió entre dispositius: PeerJS (WebRTC)</p>
   <p>Les imatges de guia romanen al teu dispositiu i el vídeo es transmet directament entre els dos dispositius.</p>
   <p>Versió 1.0</p>
-  <p>Llicència: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca" target="_blank" rel="noopener" style="color:inherit">CC BY-NC-SA 4.0</a>. Pots compartir-la i adaptar-la citant l’autoria, sense ús comercial i amb la mateixa llicència.</p>
+  <p>Pots compartir i adaptar l’app citant l’autoria, sense ús comercial i amb la mateixa llicència: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca" target="_blank" rel="noopener" style="color:inherit">CC BY-NC-SA 4.0</a></p>
   <p>Si detectes algun error o vols proposar una millora, pots comunicar-ho al repositori del projecte a GitHub.</p>
   <a class="ghost" href="https://github.com/jmtxnews/dibuixem/issues" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit">Incidències i propostes de millora</a>
   <button class="ghost" id="bMail">Contacte per correu</button>
@@ -226,6 +228,22 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;f
   "2. Apunta la càmera cap al paper o la paret i ajusta la transparència.":"2. Apunta la cámara al papel o a la pared y ajusta la transparencia.",
   "3. Amb dos dispositius, un fa de càmera i l’altre de guia: escriu el codi per a connectar-los.":"3. Con dos dispositivos, uno hace de cámara y el otro de guía: escribe el código para conectarlos.",
   "Entés":"Entendido"});
+  Object.assign(I.en,{
+  "Idea i disseny: Albert Gisbert":"Idea and design: Albert Gisbert",
+  "Desenvolupament: elaborat amb l’assistència de Claude (Anthropic)":"Development: built with the assistance of Claude (Anthropic)",
+  "Les imatges de guia romanen al teu dispositiu i el vídeo es transmet directament entre els dos dispositius.":"Guide images stay on your device and the video is sent directly between the two devices.",
+  "Pots compartir i adaptar l’app citant l’autoria, sense ús comercial i amb la mateixa llicència:":"You may share and adapt the app with attribution, for non-commercial use and under the same license:",
+  "Si detectes algun error o vols proposar una millora, pots comunicar-ho al repositori del projecte a GitHub.":"If you spot a bug or want to suggest an improvement, you can report it in the project’s GitHub repository.",
+  "Incidències i propostes de millora":"Issues and suggestions",
+  "Contacte per correu":"Contact by email"});
+  Object.assign(I.es,{
+  "Idea i disseny: Albert Gisbert":"Idea y diseño: Albert Gisbert",
+  "Desenvolupament: elaborat amb l’assistència de Claude (Anthropic)":"Desarrollo: elaborado con la asistencia de Claude (Anthropic)",
+  "Les imatges de guia romanen al teu dispositiu i el vídeo es transmet directament entre els dos dispositius.":"Las imágenes de guía permanecen en tu dispositivo y el vídeo se transmite directamente entre los dos dispositivos.",
+  "Pots compartir i adaptar l’app citant l’autoria, sense ús comercial i amb la mateixa llicència:":"Puedes compartir y adaptar la app citando la autoría, sin uso comercial y con la misma licencia:",
+  "Si detectes algun error o vols proposar una millora, pots comunicar-ho al repositori del projecte a GitHub.":"Si detectas algún error o quieres proponer una mejora, puedes comunicarlo en el repositorio del proyecto en GitHub.",
+  "Incidències i propostes de millora":"Incidencias y propuestas de mejora",
+  "Contacte per correu":"Contacto por correo"});
   function t(k){ return lang==="ca"?k:((I[lang]&&I[lang][k])||k); }
   function say(el,k,x){ el.dataset.k=k; el.dataset.x=x||""; el.textContent=t(k)+(x||""); }
   function tr(){
@@ -420,6 +438,13 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;f
   document.querySelectorAll("[data-lang]").forEach(function(b){ b.onclick=function(){ lang=b.dataset.lang; try{localStorage.setItem("dibuixar-lang",lang);}catch(e){} tr(); }; });
   $("#bCred").onclick=function(){ screen("credits"); };
   $("#bBack").onclick=function(){ screen("home"); };
+  $("#bMail").onclick=function(){
+    var adreca=["jmtx","news"].join(".")+"@"+"gmail"+"."+"com";
+    var a=document.createElement("a");
+    a.className="ghost"; a.href="mailto:"+adreca; a.textContent=adreca;
+    a.style.cssText="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit";
+    this.replaceWith(a);
+  };
   document.querySelectorAll("[data-f]").forEach(function(b){ b.onclick=function(){ setFm(+b.dataset.f); document.querySelectorAll("[data-f]").forEach(function(x){ x.setAttribute("aria-pressed",String(x===b)); }); }; });
   $("#inv").onclick=function(e){ inv=!inv; e.currentTarget.setAttribute("aria-pressed",String(inv)); filt(); };
   $("#ct").oninput=filt; $("#gn").oninput=drawGrid; $("#wcm").oninput=drawGrid;

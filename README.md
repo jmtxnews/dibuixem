@@ -7,7 +7,6 @@ Una eina per a dibuixar a partir d'imatges de referència, utilitzant la càmera
 
 ---
 
-## 🇦🇩 Català
 
 ### Característiques
 
@@ -43,8 +42,6 @@ Pots compartir-lo i adaptar-lo citant-ne l'autoria, sense ús comercial i manten
 
 ---
 
-## 🇪🇸 Español
-
 ### Características
 
 - **Uno o dos dispositivos:** dibuja con un solo dispositivo o conecta dos: uno funciona como cámara y el otro como guía.
@@ -79,7 +76,6 @@ Puedes compartirlo y adaptarlo citando la autoría, sin uso comercial y mantenie
 
 ---
 
-## 🇬🇧 English
 
 ### Features
 
